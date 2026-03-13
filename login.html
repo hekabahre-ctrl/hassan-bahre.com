@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول | منصة حسن بحر</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            max-width: 400px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-dim);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 5px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .auth-footer {
+            margin-top: 20px;
+            text-align: center;
+            color: var(--text-dim);
+        }
+
+        .auth-footer a {
+            color: var(--accent);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card glass fade-up">
+            <h2 style="text-align: center; margin-bottom: 30px;">تسجيل الدخول</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="email" required placeholder="example@mail.com">
+                </div>
+                <div class="form-group">
+                    <label>رقم هاتف الطالب</label>
+                    <input type="tel" id="studentPhone" required placeholder="01xxxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn-primary"
+                    style="width: 100%; border: none; cursor: pointer;">دخول</button>
+            </form>
+            <div class="auth-footer">
+                ليس لديك حساب؟ <a href="register.html">أنشئ حساباً الآن</a>
+            </div>
+            <div style="text-align: center; margin-top: 10px;">
+                <a href="index.html" style="font-size: 0.9rem;">العودة للرئيسية</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const studentPhone = document.getElementById('studentPhone').value;
+            const password = document.getElementById('password').value;
+
+            const users = State.getUsers();
+            // Check email, phone, and password for verification
+            const user = users.find(u =>
+                u.email === email &&
+                u.studentPhone === studentPhone &&
+                u.password === password
+            );
+
+            if (user) {
+                State.setCurrentUser(user);
+                window.location.href = user.role === 'admin' ? 'admin.html' : 'years.html';
+            } else {
+                alert('البيانات المدخلة غير صحيحة (البريد أو الهاتف أو كلمة المرور)');
+            }
+        });
+    </script>
+</body>
+
+</html>

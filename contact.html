@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تواصل معنا | منصة حسن بحر</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">أ/ حسن بحر <span style="color: white; font-weight: 300;">- رياضيات</span></div>
+                <div class="nav-links">
+                    <a href="index.html">الرئيسية</a>
+                    <a href="years.html">المرحلة الإعدادية</a>
+                    <a href="contact.html">تواصل معنا</a>
+                </div>
+                <div class="nav-right">
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <section style="padding: 120px 0;">
+        <div class="container">
+            <div class="section-title fade-up">
+                <h2>تواصل معنا</h2>
+                <p style="color: var(--text-dim); margin-top: 10px;">نحن هنا لمساعدتك في أي استفسار حول المنصة أو الدروس
+                </p>
+                <div></div>
+            </div>
+
+            <div class="grid" style="max-width: 900px; margin: 0 auto;">
+                <div class="card glass fade-up" style="cursor: pointer;"
+                    onclick="window.location.href='tel:01110922801'">
+                    <i class="fas fa-phone"></i>
+                    <h3>اتصل بنا</h3>
+                    <p style="font-size: 1.5rem; color: var(--accent); margin-top: 10px;">01110922801</p>
+                    <p style="margin-top: 10px;">متاح طوال أيام الأسبوع</p>
+                </div>
+
+                <div class="card glass fade-up" style="cursor: pointer;" onclick="openWhatsApp()">
+                    <i class="fab fa-whatsapp"></i>
+                    <h3>واتساب</h3>
+                    <p style="font-size: 1.2rem; color: #25d366; margin-top: 10px;">تواصل مباشر</p>
+                    <p style="margin-top: 10px;">اضغط لبدء محادثة فورية</p>
+                </div>
+            </div>
+
+            <div class="glass fade-up" style="margin-top: 50px; padding: 40px; text-align: center;">
+                <h3>ساعات العمل</h3>
+                <p style="color: var(--text-dim); margin-top: 15px;">يومياً من الساعة 10 صباحاً وحتى 10 مساءً</p>
+                <p style="color: var(--text-dim);">ماعدا يوم الجمعة عطلة رسمية</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="support-btn" onclick="openWhatsApp()">
+        <i class="fab fa-whatsapp" style="font-size: 2.5rem; color: white;"></i>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+
+</html>

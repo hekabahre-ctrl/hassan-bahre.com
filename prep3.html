@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الصف الثالث الإعدادي | منصة حسن بحر</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <script src="main.js"></script>
+    <script>
+        checkAuth();
+        const user = State.getCurrentUser();
+        const year = '3';
+        if (user.role !== 'admin' && (!user.unlockedCourses || !user.unlockedCourses.includes(year))) {
+            alert('يجب فتح الكورس أولاً من صفحة المناهج.');
+            window.location.href = 'years.html';
+        }
+    </script>
+
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">أ/ حسن بحر <span style="color: white; font-weight: 300;">- رياضيات</span></div>
+                <div class="nav-links">
+                    <a href="index.html">الرئيسية</a>
+                    <a href="years.html">المرحلة الإعدادية</a>
+                    <a href="contact.html">تواصل معنا</a>
+                </div>
+                <div class="nav-right"></div>
+            </nav>
+        </div>
+    </header>
+
+    <section style="padding: 120px 0;">
+        <div class="container">
+            <h2 style="color: var(--accent); margin-bottom: 30px;">مقرر الرياضيات - الصف الثالث الإعدادي</h2>
+
+            <div class="glass" style="padding: 30px; margin-bottom: 40px;">
+                <h3>الفصل الدراسي الأول</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 20px;">
+                    <div>
+                        <h4 style="color: var(--accent); margin-bottom: 15px;">الجبر والإحصاء</h4>
+                        <ul id="algebraList" style="display: flex; flex-direction: column; gap: 10px;"></ul>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--accent); margin-bottom: 15px;">الهندسة والقياس</h4>
+                        <ul id="geometryList" style="display: flex; flex-direction: column; gap: 10px;"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const lessons = State.getLessons().filter(l => l.year === '3');
+            const algList = document.getElementById('algebraList');
+            const geoList = document.getElementById('geometryList');
+
+            const user = State.getCurrentUser();
+            const unlocked = user.unlockedLessons || [];
+
+            lessons.forEach(lesson => {
+                const li = document.createElement('li');
+                const isLocked = !unlocked.includes(lesson.id) && user.role !== 'admin';
+                li.innerHTML = `
+                    <a href="lesson.html?id=${lesson.id}" style="color: ${isLocked ? 'var(--text-dim)' : 'white'}; display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: ${isLocked ? 'rgba(255,255,255,0.03)' : 'rgba(0, 212, 255, 0.1)'}; border: 1px solid ${isLocked ? 'transparent' : 'var(--accent)'}; border-radius: 5px; text-decoration: none;">
+                        <span>${lesson.title}</span>
+                        ${isLocked ? '<i class="fas fa-lock" style="font-size: 0.8rem; color: #666;"></i>' : '<i class="fas fa-unlock" style="font-size: 0.8rem; color: var(--accent);"></i>'}
+                    </a>
+                `;
+                if (lesson.subject === 'algebra') algList.appendChild(li);
+                else geoList.appendChild(li);
+            });
+        });
+    </script>
+</body>
+
+</html>

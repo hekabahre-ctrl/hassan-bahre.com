@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشاهدة الدرس | منصة حسن بحر</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <script src="main.js"></script>
+    <script>checkAuth();</script>
+
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">أ/ حسن بحر <span style="color: white; font-weight: 300;">- رياضيات</span></div>
+                <div class="nav-links">
+                    <a href="index.html">الرئيسية</a>
+                    <a href="years.html">المرحلة الإعدادية</a>
+                    <a href="contact.html">تواصل معنا</a>
+                </div>
+                <div class="nav-right"></div>
+            </nav>
+        </div>
+    </header>
+
+    <section style="padding: 120px 0;">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h2 id="lessonTitle">الدرس الأول: الأعداد النسبية</h2>
+                <a href="prep1.html" class="btn-login" style="font-size: 0.9rem;"><i class="fas fa-arrow-right"></i>
+                    العودة للمنهج</a>
+            </div>
+
+            <div id="lessonContent" style="display: none;">
+                <div class="glass" style="padding: 20px; overflow: hidden; border-radius: 15px; margin-bottom: 30px;">
+                    <div id="videoContainer"
+                        style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 10px; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 15px;">
+                        <!-- Video will be injected here -->
+                        <div id="manualSelect"
+                            style="position: absolute; text-align: center; width: 100%; z-index: 10;">
+                            <p style="color: var(--text-dim); margin-bottom: 10px;">لأمان المتصفح، يرجى اختيار ملف
+                                الفيديو
+                                من جهازك لتشغيله:</p>
+                            <input type="file" id="videoPicker" accept="video/*" style="display: none;">
+                            <button onclick="document.getElementById('videoPicker').click()" class="btn-primary"
+                                style="padding: 10px 20px; font-size: 0.9rem;">
+                                <i class="fas fa-file-video"></i> اختيار الفيديو من الجهاز
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="lessonActions"
+                    style="display: flex; gap: 15px; margin-bottom: 30px; justify-content: center; align-items: center;">
+                    <button id="likeBtn" onclick="handleLike()" class="btn-login"
+                        style="border-color: #ff4d4d; color: #ff4d4d; padding: 10px 30px; font-weight: bold;">
+                        <i class="fas fa-heart"></i> أعجبني
+                    </button>
+                    <div id="watchStatus"
+                        style="display: none; align-items: center; color: #25d366; gap: 5px; font-weight: bold;">
+                        <i class="fas fa-check-circle"></i> تم مشاهدة الدرس
+                    </div>
+                </div>
+
+                <div class="grid"
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+                    <!-- PDF Section -->
+                    <div class="glass" id="pdfSection"
+                        style="padding: 30px; display: none; border: 1px solid var(--accent);">
+                        <h3><i class="fas fa-file-pdf" style="color: #ff4d4d;"></i> ملخص الدرس</h3>
+                        <p style="color: var(--text-dim); margin-top: 10px;">تحميل مذكرة الشرح والتمارين الخاصة بالدرس
+                            بصيغة
+                            PDF.</p>
+                        <a id="pdfDownloadBtn" href="#" download class="btn-primary"
+                            style="margin-top: 20px; text-decoration: none; display: block; text-align: center; width: 100%;">تحميل
+                            المذكرة</a>
+                    </div>
+
+                    <!-- Exam Section -->
+                    <div class="glass" id="examSection"
+                        style="padding: 30px; display: none; border: 1px solid gold; box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);">
+                        <h3><i class="fas fa-pen-to-square" style="color: gold;"></i> امتحان الدرس</h3>
+                        <p style="color: var(--text-dim); margin-top: 10px;">اختبر نفسك فيما تعلمته في هذا الدرس.</p>
+                        <button onclick="startQuiz('exam')" class="btn-primary"
+                            style="margin-top: 20px; width: 100%; background: linear-gradient(45deg, #ffd700, #ffa500); color: #0a192f; font-weight: bold; border: none;">دخول
+                            الامتحان الإلكتروني</button>
+                    </div>
+
+                    <!-- Homework Section -->
+                    <div class="glass" id="homeworkSection"
+                        style="padding: 30px; display: none; border: 1px solid var(--accent);">
+                        <h3><i class="fas fa-book" style="color: var(--accent);"></i> واجب الدرس</h3>
+                        <p style="color: var(--text-dim); margin-top: 10px;">قم بحل التمارين المطلوبة والتأكد من فهمك
+                            للدرس.
+                        </p>
+                        <button onclick="startQuiz('homework')" class="btn-primary"
+                            style="margin-top: 20px; width: 100%;">ابدأ الواجب الإلكتروني</button>
+                    </div>
+
+                    <!-- Description Section -->
+                    <div class="glass" style="padding: 30px;">
+                        <h3><i class="fas fa-comment"></i> ملاحظات المعلم</h3>
+                        <p id="lessonDescription" style="color: var(--text-dim); margin-top: 10px;"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lock Section -->
+            <div id="lockSection" class="glass"
+                style="display: none; padding: 60px 20px; text-align: center; border: 2px dashed var(--accent);">
+                <div style="font-size: 4rem; color: gold; margin-bottom: 20px;"><i class="fas fa-lock"></i></div>
+                <h2 style="margin-bottom: 15px;">هذا الدرس مغلق</h2>
+                <p style="color: var(--text-dim); margin-bottom: 30px; font-size: 1.1rem;">
+                    يتطلب فتح هذا الدرس <span style="color: gold; font-weight: bold;">250 نقطة</span>.
+                </p>
+                <div style="margin-bottom: 20px; color: var(--accent);">رصيدك الحالي: <span id="currentPointsBalance"
+                        style="font-weight: bold;">0</span> نقطة</div>
+                <button onclick="unlockThisLesson()" class="btn-primary" style="padding: 15px 40px; font-size: 1.1rem;">
+                    <i class="fas fa-unlock"></i> فتح الدرس الآن (250 نقطة)
+                </button>
+            </div>
+        </div>
+        <!-- Quiz Overlay -->
+        <div id="quizOverlay" class="glass"
+            style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 2000; background: rgba(10, 25, 47, 0.95); overflow-y: auto; padding: 40px 20px;">
+            <div class="container" style="max-width: 800px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                    <h2 id="quizOverlayTitle" style="color: var(--accent);">الواجب الإلكتروني</h2>
+                    <button onclick="closeQuiz()" class="btn-login"
+                        style="border-color: #ff4d4d; color: #ff4d4d;">إغلاق</button>
+                </div>
+
+                <div id="quizContent">
+                    <!-- Questions will be injected here -->
+                </div>
+
+                <div id="quizResults" style="display: none; text-align: center;">
+                    <div style="font-size: 4rem; color: gold; margin-bottom: 20px;"><i class="fas fa-trophy"></i></div>
+                    <h2 id="resultScore" style="margin-bottom: 10px;">نتيجتك: 0 / 0</h2>
+                    <p id="resultMsg" style="color: var(--text-dim); margin-bottom: 30px;">أحسنت! استمر في المذاكرة.</p>
+
+                    <div id="resultsDetailed"
+                        style="text-align: right; display: flex; flex-direction: column; gap: 20px;">
+                        <!-- Detailed answers -->
+                    </div>
+
+                    <button onclick="closeQuiz()" class="btn-primary" style="margin-top: 40px;">العودة للدرس</button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const urlParams = new URLSearchParams(window.location.search);
+                const lessonId = urlParams.get('id');
+                const lesson = State.getLessons().find(l => l.id === lessonId);
+
+                if (lesson) {
+                    const user = State.getCurrentUser();
+                    const isUnlocked = (user.unlockedCourses && user.unlockedCourses.includes(lesson.year)) || user.role === 'admin';
+
+                    if (!isUnlocked) {
+                        document.getElementById('lockSection').style.display = 'block';
+                        document.getElementById('lockSection').innerHTML = `
+                            <div class="glass" style="padding: 40px; text-align: center; border: 2px solid #ff4d4d;">
+                                <div style="font-size: 4rem; color: #ff4d4d; margin-bottom: 20px;"><i class="fas fa-lock"></i></div>
+                                <h2 style="margin-bottom: 10px;">هذا المحتوى محمي</h2>
+                                <p style="color: var(--text-dim); margin-bottom: 30px;">
+                                    يجب فتح <b>كورس الصف ${lesson.year === '1' ? 'الأول' : (lesson.year === '2' ? 'الثاني' : 'الثالث')} الإعدادي</b> أولاً لمشاهدة هذا الدرس.
+                                </p>
+                                <div style="margin-bottom: 30px; font-size: 1.1rem;">
+                                    رصيد نقاطك الحالي: <span id="currentPointsBalance" style="color: gold; font-weight: bold;">${user.points || 0}</span>
+                                </div>
+                                <button onclick="unlockWholeCourse('${lesson.year}')" class="btn-primary" style="padding: 15px 40px; font-size: 1.1rem;">
+                                    <i class="fas fa-unlock"></i> فتح الكورس بالكامل (250 نقطة)
+                                </button>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    document.getElementById('lessonContent').style.display = 'block';
+                    document.getElementById('lessonTitle').textContent = lesson.title;
+                    document.getElementById('lessonDescription').textContent = lesson.description;
+
+                    const container = document.getElementById('videoContainer');
+                    const picker = document.getElementById('videoPicker');
+                    const manualSelect = document.getElementById('manualSelect');
+
+                    if (lesson.videoType === 'youtube' || !lesson.videoType) {
+                        if (manualSelect) manualSelect.style.display = 'none';
+                        container.innerHTML = `
+                        <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border:0;"
+                            src="${lesson.videoUrl}"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen></iframe>
+                    `;
+                    } else {
+                        // Local Video - Show Picker
+                        if (manualSelect) manualSelect.style.display = 'flex';
+
+                        picker.addEventListener('change', (e) => {
+                            const file = e.target.files[0];
+                            if (file) {
+                                const blobUrl = URL.createObjectURL(file);
+                                if (manualSelect) manualSelect.style.display = 'none';
+                                container.style.paddingBottom = "0";
+                                container.style.height = "auto";
+                                container.style.display = "block"; // Reset flex to allow normal video layout
+                                container.innerHTML = `
+                                <video id="mainVideo" controls autoplay style="width: 100%; border-radius: 10px; box-shadow: var(--shadow);">
+                                    <source src="${blobUrl}" type="video/mp4">
+                                    متصفحك لا يدعم تشغيل الفيديو.
+                                </video>
+                            `;
+                                const video = document.getElementById('mainVideo');
+                                let markedHalf = false;
+                                video.ontimeupdate = () => {
+                                    if (!markedHalf && video.currentTime > video.duration / 2) {
+                                        markedHalf = true;
+                                        State.markAsWatched(user.id, lessonId);
+                                        updateWatchStatus();
+                                    }
+                                };
+                            }
+                        });
+                    }
+
+                    function updateWatchStatus() {
+                        const updatedUser = State.getCurrentUser();
+                        if (updatedUser.watchedLessons && updatedUser.watchedLessons.includes(lessonId)) {
+                            document.getElementById('watchStatus').style.display = 'flex';
+                        }
+                        if (updatedUser.likedLessons && updatedUser.likedLessons.includes(lessonId)) {
+                            document.getElementById('likeBtn').style.background = '#ff4d4d';
+                            document.getElementById('likeBtn').style.color = 'white';
+                            document.getElementById('likeBtn').textContent = 'تم الإعجاب';
+                        }
+                    }
+                    updateWatchStatus();
+
+                    // Handle PDF Download
+                    if (lesson.pdfUrl) {
+                        const pdfSection = document.getElementById('pdfSection');
+                        const pdfBtn = document.getElementById('pdfDownloadBtn');
+                        pdfSection.style.display = 'block';
+
+                        pdfBtn.href = lesson.pdfUrl;
+                        pdfBtn.setAttribute('download', lesson.title + '.pdf');
+
+                        // Direct open fallback
+                        pdfBtn.onclick = (e) => {
+                            const win = window.open();
+                            win.document.write('<iframe src="' + lesson.pdfUrl + '" frameborder="0" style="border:0; top:0px; left:0px; bottom:0px; right:0px; width:100%; height:100%;" allowfullscreen></iframe>');
+                        };
+                    }
+
+                    // Handle Exam Quiz
+                    if (lesson.examQuiz && lesson.examQuiz.length > 0) {
+                        document.getElementById('examSection').style.display = 'block';
+                    }
+
+                    // Handle Homework Quiz
+                    if (lesson.homeworkQuiz && lesson.homeworkQuiz.length > 0) {
+                        document.getElementById('homeworkSection').style.display = 'block';
+                    }
+                }
+            });
+
+            function unlockWholeCourse(year) {
+                const user = State.getCurrentUser();
+                if (State.unlockCourse(user.id, year)) {
+                    alert('تم فتح الكورس بنجاح! يمكنك الآن الاستمتاع بجميع الدروس.');
+                    location.reload();
+                } else {
+                    alert('عذراً، رصيد نقاطك غير كافٍ. يرجى التواصل مع المستر لشحن نقاط.');
+                }
+            }
+
+            function handleLike() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const lessonId = urlParams.get('id');
+                const user = State.getCurrentUser();
+                if (State.likeLesson(user.id, lessonId)) {
+                    location.reload();
+                }
+            }
+
+            let currentQuiz = [];
+            let studentAnswers = [];
+            let currentQuizType = ''; // 'exam' or 'homework'
+
+            function startQuiz(type) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const lessonId = urlParams.get('id');
+                const lesson = State.getLessons().find(l => l.id === lessonId);
+
+                if (!lesson) return;
+
+                if (type === 'exam') {
+                    currentQuiz = lesson.examQuiz || [];
+                    document.getElementById('quizOverlayTitle').textContent = 'الامتحان الإلكتروني';
+                } else {
+                    currentQuiz = lesson.homeworkQuiz || [];
+                    document.getElementById('quizOverlayTitle').textContent = 'الواجب الإلكتروني';
+                }
+
+                if (currentQuiz.length === 0) return;
+
+                currentQuizType = type;
+                studentAnswers = new Array(currentQuiz.length).fill(null);
+
+                document.getElementById('quizContent').style.display = 'block';
+                document.getElementById('quizResults').style.display = 'none';
+                renderQuiz();
+                document.getElementById('quizOverlay').style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeQuiz() {
+                document.getElementById('quizOverlay').style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+
+            function renderQuiz() {
+                const container = document.getElementById('quizContent');
+                container.innerHTML = currentQuiz.map((q, idx) => `
+                <div class="glass" style="padding: 25px; margin-bottom: 25px; border-right: 4px solid var(--accent);">
+                    <h3 style="margin-bottom: 20px; color: var(--text-main);">${idx + 1}. ${q.text}</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        ${q.choices.map((c, cIdx) => `
+                            <button class="quiz-opt" id="q-${idx}-c-${cIdx}" onclick="selectAnswer(${idx}, ${cIdx})" 
+                                style="padding: 15px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: white; border-radius: 8px; cursor: pointer; text-align: right; transition: all 0.2s;">
+                                ${c}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('') + `
+                <button onclick="finishQuiz()" class="btn-primary" style="width: 100%; margin-top: 20px; font-size: 1.2rem;">إنهاء الواجب ورؤية النتيجة</button>
+            `;
+
+                // Re-apply selections if needed
+                studentAnswers.forEach((ans, idx) => {
+                    if (ans !== null) selectAnswer(idx, ans);
+                });
+            }
+
+            function selectAnswer(qIdx, cIdx) {
+                studentAnswers[qIdx] = cIdx;
+
+                // Reset colors for this question
+                for (let i = 0; i < 4; i++) {
+                    const btn = document.getElementById(`q-${qIdx}-c-${i}`);
+                    if (btn) {
+                        btn.style.background = 'rgba(255,255,255,0.05)';
+                        btn.style.borderColor = 'var(--glass-border)';
+                    }
+                }
+
+                // Highlight selected
+                const selectedBtn = document.getElementById(`q-${qIdx}-c-${cIdx}`);
+                if (selectedBtn) {
+                    selectedBtn.style.background = 'rgba(0, 212, 255, 0.2)';
+                    selectedBtn.style.borderColor = 'var(--accent)';
+                }
+            }
+
+            function finishQuiz() {
+                if (studentAnswers.includes(null)) {
+                    if (!confirm('لم تقم بالإجابة على جميع الأسئلة. هل تريد الإنهاء على أي حال؟')) return;
+                }
+
+                let score = 0;
+                const detailedContainer = document.getElementById('resultsDetailed');
+                detailedContainer.innerHTML = '';
+
+                currentQuiz.forEach((q, idx) => {
+                    const isCorrect = studentAnswers[idx] === q.correct;
+                    if (isCorrect) score++;
+
+                    const qRes = document.createElement('div');
+                    qRes.className = 'glass';
+                    qRes.style.padding = '20px';
+                    qRes.style.borderRight = `4px solid ${isCorrect ? '#25d366' : '#ff4d4d'}`;
+                    qRes.innerHTML = `
+                    <h4 style="margin-bottom: 10px;">${idx + 1}. ${q.text}</h4>
+                    <p style="color: ${isCorrect ? '#25d366' : '#ff4d4d'}; font-weight: bold;">
+                        ${isCorrect ? 'إجابة صحيحة' : 'إجابة خاطئة'}
+                    </p>
+                    <p style="margin-top: 5px;">الإجابة الصحيحة: <span style="color: gold;">${q.choices[q.correct]}</span></p>
+                    ${!isCorrect && studentAnswers[idx] !== null ? `<p>إجابتك: <span style="color: #ff4d4d;">${q.choices[studentAnswers[idx]]}</span></p>` : ''}
+                `;
+                    detailedContainer.appendChild(qRes);
+                });
+
+                // Record Grade
+                const user = State.getCurrentUser();
+                const urlParams = new URLSearchParams(window.location.search);
+                const lessonId = urlParams.get('id');
+                State.recordGrade(user.id, lessonId, currentQuizType, score, currentQuiz.length);
+
+                document.getElementById('quizContent').style.display = 'none';
+                document.getElementById('quizResults').style.display = 'block';
+                document.getElementById('resultScore').textContent = `نتيجتك: ${score} / ${currentQuiz.length}`;
+
+                // Scroll to top of overlay
+                document.getElementById('quizOverlay').scrollTop = 0;
+            }
+        </script>
+</body>
+
+</html>

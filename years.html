@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المراحل الدراسية | منصة حسن بحر</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <script src="main.js"></script>
+    <script>checkAuth();</script>
+
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">أ/ حسن بحر <span style="color: white; font-weight: 300;">- رياضيات</span></div>
+                <div class="nav-links">
+                    <a href="index.html">الرئيسية</a>
+                    <a href="years.html">المرحلة الإعدادية</a>
+                    <a href="contact.html">تواصل معنا</a>
+                </div>
+                <div class="nav-right">
+                    <!-- Updated by main.js -->
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <section style="padding: 120px 0;">
+        <div class="container">
+            <div class="section-title fade-up">
+                <h2>الصف الدراسي</h2>
+                <p style="color: var(--text-dim); margin-top: 10px;">اختر صفك الدراسي للوصول إلى الدروس والمحاضرات
+                    (تكلفة الكورس 250 نقطة)</p>
+                <div></div>
+            </div>
+            <div class="grid" id="courseGrid">
+                <!-- Courses will be rendered here -->
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function renderCourses() {
+            const user = State.getCurrentUser();
+            const unlocked = user.unlockedCourses || [];
+            const isAdmin = user.role === 'admin';
+
+            const courses = [
+                { id: '1', title: 'الصف الأول الإعدادي', icon: 'fa-calculator', url: 'prep1.html', desc: 'جبر وهندسة - الفصل الدراسي الأول والثاني' },
+                { id: '2', title: 'الصف الثاني الإعدادي', icon: 'fa-shapes', url: 'prep2.html', desc: 'مفاهيم متطورة في الجبر والهندسة التحليلية' },
+                { id: '3', title: 'الصف الثالث الإعدادي', icon: 'fa-infinity', url: 'prep3.html', desc: 'الشهادة الإعدادية - طريقك نحو التميز والثانوية' }
+            ];
+
+            const grid = document.getElementById('courseGrid');
+            grid.innerHTML = courses.map(course => {
+                const isLocked = !unlocked.includes(course.id) && !isAdmin;
+                return `
+                    <div class="card glass fade-up active" onclick="handleCourseClick('${course.id}', '${course.url}', ${isLocked})" style="position: relative; cursor: pointer;">
+                        <div style="position: absolute; top: 15px; right: 20px; color: ${isLocked ? '#ff4d4d' : '#25d366'}; font-size: 1.2rem;">
+                            <i class="fas ${isLocked ? 'fa-lock' : 'fa-unlock'}"></i>
+                        </div>
+                        <div style="margin-bottom: 25px;">
+                            <i class="fas ${course.icon}" style="font-size: 3.5rem; color: var(--accent);"></i>
+                        </div>
+                        <h3 style="margin-bottom: 15px;">${course.title}</h3>
+                        <p style="font-size: 0.9rem; margin-bottom: 25px;">${course.desc}</p>
+                        <button class="btn-primary" style="width: 100%; border: none;">
+                            ${isLocked ? 'فتح الكورس (250 نقطة)' : 'دخول'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleCourseClick(id, url, isLocked) {
+            if (!isLocked) {
+                window.location.href = url;
+                return;
+            }
+
+            if (confirm('هل تريد فتح هذا الكورس مقابل 250 نقطة؟')) {
+                const user = State.getCurrentUser();
+                if (State.unlockCourse(user.id, id)) {
+                    alert('تم فتح الكورس بنجاح!');
+                    renderCourses();
+                } else {
+                    alert('عذراً، رصيد نقاطك غير كافٍ. اطلب من المستر شحن نقاط.');
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', renderCourses);
+    </script>
+
+    <div class="support-btn" onclick="openWhatsApp()">
+        <i class="fab fa-whatsapp" style="font-size: 2.5rem; color: white;"></i>
+    </div>
+
+    <footer style="padding: 50px 0; border-top: 1px solid var(--glass-border); text-align: center;">
+        <p>&copy; 2024 منصة الأستاذ حسن بحر للرياضيات</p>
+    </footer>
+</body>
+
+</html>

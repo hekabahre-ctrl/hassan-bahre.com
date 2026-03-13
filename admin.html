@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | أ/ حسن بحر</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        th {
+            color: var(--accent);
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .status-active {
+            background: rgba(0, 255, 0, 0.1);
+            color: #00ff00;
+        }
+
+        .status-inactive {
+            background: rgba(255, 0, 0, 0.1);
+            color: #ff0000;
+        }
+
+        .btn-action {
+            padding: 8px 16px;
+            border: 1px solid var(--accent);
+            background: transparent;
+            color: var(--accent);
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 5px;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.1);
+        }
+
+        .btn-action:hover {
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-danger {
+            color: #ff4d4d;
+            border-color: #ff4d4d;
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 77, 77, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <script src="main.js"></script>
+    <script>checkAuth(true, true);</script>
+    <script>
+        // Special auth check for admin
+        const u = State.getCurrentUser();
+        if (!u || u.role !== 'admin') {
+            window.location.href = 'index.html';
+        }
+    </script>
+
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">لوحة تحكم المعلم</div>
+                <div class="nav-links">
+                    <a href="index.html">الرئيسية</a>
+                    <a href="years.html">المرحلة الإعدادية</a>
+                    <a href="contact.html">تواصل معنا</a>
+                </div>
+                <div class="nav-right">
+                    <button onclick="State.logout()" class="btn-login" style="cursor:pointer">تسجيل الخروج</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <section style="padding: 120px 0;">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>لوحة التحكم</h2>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="switchTab('students')" class="btn-action" id="tab-students">إدارة الطلاب</button>
+                    <button onclick="switchTab('content')" class="btn-action" id="tab-content">إدارة المحتوى</button>
+                </div>
+            </div>
+
+            <!-- Students Tab -->
+            <div id="students-section">
+                <div class="glass" style="margin-top: 20px; padding: 10px 20px; display: inline-block;">
+                    إجمالي الطلاب: <span id="userCount" style="color: var(--accent);">0</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>كلمة السر</th>
+                            <th>النقاط</th>
+                            <th>مفتوح</th>
+                            <th>مشاهدة</th>
+                            <th>امتحانات</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        <!-- Data will be injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Access Management Overlay -->
+        <div id="accessOverlay" class="glass"
+            style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 3000; background: rgba(10, 25, 47, 0.95); overflow-y: auto; padding: 40px 20px;">
+            <div class="container" style="max-width: 600px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                    <h2 style="color: var(--accent);">إدارة الدروس المفتوحة</h2>
+                    <button onclick="document.getElementById('accessOverlay').style.display='none'" class="btn-login"
+                        style="border-color: #ff4d4d; color: #ff4d4d;">إغلاق</button>
+                </div>
+                <div id="userManagingName" style="margin-bottom: 20px; color: gold; font-weight: bold;"></div>
+                <div id="accessList" style="display: flex; flex-direction: column; gap: 15px;">
+                    <!-- Unlocked lessons for student -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Tab -->
+        <div id="content-section" style="display: none;">
+            <div class="glass" style="margin-top: 30px; padding: 30px;">
+                <h3>إضافة درس جديد</h3>
+                <form id="addLessonForm"
+                    style="margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <input type="text" id="lessonTitle" placeholder="عنوان الدرس" required class="glass">
+
+                    <div style="grid-column: span 2; display: flex; flex-direction: column; gap: 10px;">
+                        <label style="color: var(--accent);">مصدر الفيديو:</label>
+                        <select id="videoType" class="glass" style="padding: 10px; color: white; background: #112240;"
+                            onchange="toggleVideoFields()">
+                            <option value="youtube">رابط يوتيوب (YouTube)</option>
+                            <option value="local">ملف فيديو محلي (Large Size)</option>
+                        </select>
+                    </div>
+
+                    <div id="youtubeInput" style="grid-column: span 2;">
+                        <input type="text" id="videoUrl" placeholder="رابط فيديو يوتيوب Embed" class="glass"
+                            style="width: 100%;">
+                    </div>
+
+                    <div id="localInput" style="grid-column: span 2; display: none;">
+                        <label style="color: var(--text-dim); display: block; margin-bottom: 5px;">اختر ملف الفيديو من
+                            جهازك:</label>
+                        <input type="file" id="localVideoFile" class="glass"
+                            style="width: 100%; padding: 10px; margin-bottom: 10px;" accept="video/*">
+                        <input type="text" id="localVideoName" placeholder="سيتم تعبئة الاسم تلقائياً" class="glass"
+                            style="width: 100%;" readonly>
+                        <p style="font-size: 0.8rem; color: #ffbc00; margin-top: 5px;">* ملاحظة: يفضل وضع الفيديو داخل
+                            مجلد (videos) في مجلد الموقع لضمان عمله دائماً.</p>
+                    </div>
+
+                    <select id="lessonYear" class="glass" style="padding: 10px; color: white; background: #112240;">
+                        <option value="1">الصف الأول الإعدادي</option>
+                        <option value="2">الصف الثاني الإعدادي</option>
+                        <option value="3">الصف الثالث الإعدادي</option>
+                    </select>
+                    <select id="lessonSubject" class="glass" style="padding: 10px; color: white; background: #112240;">
+                        <option value="algebra">جبر و إحصاء</option>
+                        <option value="geometry">هندسة</option>
+                    </select>
+
+                    <div
+                        style="grid-column: span 2; padding: 15px; border: 1px dashed var(--glass-border); border-radius: 10px; margin-bottom: 20px;">
+                        <label style="color: var(--accent); display: block; margin-bottom: 10px;"><i
+                                class="fas fa-file-pdf"></i> مذكرة الدرس (PDF):</label>
+                        <input type="file" id="lessonPdfFile" class="glass"
+                            style="width: 100%; padding: 10px; margin-bottom: 10px;" accept=".pdf">
+                        <input type="text" id="localPdfName" placeholder="سيتم تعبئة اسم المذكرة تلقائياً" class="glass"
+                            style="width: 100%;" readonly>
+                        <p style="font-size: 0.8rem; color: #ffbc00; margin-top: 5px;">* ملاحظة: يفضل وضع المذكرات داخل
+                            مجلد (pdf) في مجلد الموقع لضمان عملها دائماً.</p>
+                    </div>
+
+                    <div id="examBuilder"
+                        style="grid-column: span 2; padding: 20px; border: 1px solid gold; border-radius: 10px; background: rgba(255, 215, 0, 0.05);">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h4 style="color: gold;"><i class="fas fa-pen-to-square"></i> الأسئلة الإلكترونية - امتحان
+                                (اختياري)</h4>
+                            <button type="button" onclick="addQuestionUI('examQuestionsContainer')" class="btn-action"
+                                style="font-size: 0.8rem; border-color: gold; color: gold;">+ إضافة سؤال
+                                للامتحان</button>
+                        </div>
+                        <div id="examQuestionsContainer" style="display: flex; flex-direction: column; gap: 15px;">
+                            <!-- Exam Questions go here -->
+                        </div>
+                    </div>
+
+                    <div id="homeworkBuilder"
+                        style="grid-column: span 2; padding: 20px; border: 1px solid var(--accent); border-radius: 10px; background: rgba(0, 212, 255, 0.05);">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h4 style="color: var(--accent);"><i class="fas fa-book"></i> الأسئلة الإلكترونية - واجب
+                                (اختياري)</h4>
+                            <button type="button" onclick="addQuestionUI('homeworkQuestionsContainer')"
+                                class="btn-action" style="font-size: 0.8rem;">+ إضافة سؤال للواجب</button>
+                        </div>
+                        <div id="homeworkQuestionsContainer" style="display: flex; flex-direction: column; gap: 15px;">
+                            <!-- Homework Questions go here -->
+                        </div>
+                    </div>
+
+                    <textarea id="lessonDesc" placeholder="وصف قصير"
+                        style="grid-column: span 2; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: white; border-radius: 5px;"></textarea>
+                    <button type="submit" class="btn-primary"
+                        style="grid-column: span 2; border: none; cursor: pointer;">إضافة الدرس</button>
+                </form>
+            </div>
+
+            <div class="glass" style="margin-top: 30px; padding: 20px;">
+                <h3>الدروس الحالية</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>العنوان</th>
+                            <th>الصف</th>
+                            <th>المادة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lessonTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+        </div>
+    </section>
+
+    <script>
+        function switchTab(tab) {
+            document.getElementById('students-section').style.display = tab === 'students' ? 'block' : 'none';
+            document.getElementById('content-section').style.display = tab === 'content' ? 'block' : 'none';
+
+            const btnStudents = document.getElementById('tab-students');
+            const btnContent = document.getElementById('tab-content');
+
+            // Reset styles
+            [btnStudents, btnContent].forEach(btn => {
+                btn.style.background = 'transparent';
+                btn.style.color = 'var(--accent)';
+            });
+
+            // Set active style
+            const activeBtn = tab === 'students' ? btnStudents : btnContent;
+            activeBtn.style.background = 'var(--accent)';
+            activeBtn.style.color = 'var(--primary-bg)';
+        }
+
+        function renderUsers() {
+            const users = State.getUsers().filter(u => u.role !== 'admin');
+            const tbody = document.getElementById('userTableBody');
+            if (document.getElementById('userCount')) document.getElementById('userCount').textContent = users.length;
+
+            tbody.innerHTML = users.map(user => {
+                const unlocked = user.unlockedCourses ? user.unlockedCourses.length : 0;
+                const watched = user.watchedLessons ? user.watchedLessons.length : 0;
+                const exams = user.grades ? user.grades.filter(g => g.type === 'exam').length : 0;
+
+                return `
+                    <tr>
+                        <td title="${user.email}">${user.username} <div style="font-size: 0.7rem; color: var(--text-dim);">${user.studentPhone || ''}</div></td>
+                        <td style="font-family: monospace; color: var(--accent);">${user.password}</td>
+                        <td>
+                            <div style="display: flex; align-items: center; justify-content: center; gap: 5px;">
+                                <button onclick="adjustPoints('${user.id}', -250)" class="btn-action btn-danger" style="padding: 2px 5px; font-size: 0.7rem;">-</button>
+                                <span style="font-weight: bold; color: gold;">${user.points || 0}</span>
+                                <button onclick="adjustPoints('${user.id}', 250)" class="btn-action" style="padding: 2px 5px; font-size: 0.7rem; border-color: #25d366; color: #25d366;">+</button>
+                            </div>
+                        </td>
+                        <td style="color: var(--accent); font-weight: bold;">
+                            ${unlocked}
+                            <button onclick="openAccessManager('${user.id}')" class="btn-action" style="padding: 2px 5px; font-size: 0.6rem; margin-right: 5px;">تعديل</button>
+                        </td>
+                        <td style="color: #25d366;">${watched}</td>
+                        <td style="color: gold;">${exams}</td>
+                        <td>
+                            <button onclick="deleteUser('${user.id}')" class="btn-action btn-danger">حذف</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function adjustPoints(userId, delta) {
+            const users = State.getUsers();
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                user.points = (user.points || 0) + delta;
+                if (user.points < 0) user.points = 0;
+                State.updateUser(user);
+                renderUsers();
+            }
+        }
+
+        function deleteUser(userId) {
+            if (confirm('هل أنت متأكد من حذف هذا الطالب؟')) {
+                const users = State.getUsers().filter(u => u.id !== userId);
+                State.setUsers(users);
+                renderUsers();
+            }
+        }
+
+        function openAccessManager(userId) {
+            const user = State.getUsers().find(u => u.id === userId);
+            const container = document.getElementById('accessList');
+            const yearMap = { '1': 'الأول الإعدادي', '2': 'الثاني الإعدادي', '3': 'الثالث الإعدادي' };
+
+            document.getElementById('userManagingName').textContent = `الطالب: ${user.username}`;
+
+            if (!user.unlockedCourses || user.unlockedCourses.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color: var(--text-dim);">لا يوجد كورسات مفتوحة لهذا الطالب.</p>';
+            } else {
+                container.innerHTML = user.unlockedCourses.map(courseId => {
+                    return `
+                        <div class="glass" style="padding: 15px; display: flex; justify-content: space-between; align-items: center;">
+                            <span>${yearMap[courseId] || 'كورس غير معروف'}</span>
+                            <button onclick="revokeStudentAccess('${userId}', '${courseId}')" class="btn-action btn-danger" style="font-size: 0.8rem;">إلغاء الاستمرار</button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('accessOverlay').style.display = 'block';
+        }
+
+        function revokeStudentAccess(userId, courseId) {
+            if (confirm('هل أنت متأكد من إلغاء الدخول لهذا الكورس؟')) {
+                State.revokeAccess(userId, courseId);
+                openAccessManager(userId); // Refresh overlay
+                renderUsers(); // Refresh table
+            }
+        }
+
+        function renderLessons() {
+            const lessons = State.getLessons();
+            const tbody = document.getElementById('lessonTableBody');
+            const yearMap = { '1': 'الأول', '2': 'الثاني', '3': 'الثالث' };
+            const subMap = { 'algebra': 'جبر', 'geometry': 'هندسة' };
+
+            tbody.innerHTML = lessons.map(lesson => `
+                <tr>
+                    <td>${lesson.title}</td>
+                    <td>الصف ${yearMap[lesson.year]}</td>
+                    <td>${subMap[lesson.subject]}</td>
+                    <td>
+                        <span style="color: ${lesson.examQuiz && lesson.examQuiz.length > 0 ? 'gold' : '#444'}; margin-left: 10px;" title="امتحان">
+                            <i class="fas fa-pen-to-square"></i>
+                        </span>
+                        <span style="color: ${lesson.homeworkQuiz && lesson.homeworkQuiz.length > 0 ? 'var(--accent)' : '#444'}; margin-left: 10px;" title="واجب">
+                            <i class="fas fa-book"></i>
+                        </span>
+                        <button onclick="deleteLesson('${lesson.id}')" class="btn-action btn-danger">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function toggleVideoFields() {
+            const type = document.getElementById('videoType').value;
+            document.getElementById('youtubeInput').style.display = type === 'youtube' ? 'block' : 'none';
+            document.getElementById('localInput').style.display = type === 'local' ? 'block' : 'none';
+        }
+
+        function deleteLesson(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الدرس؟')) {
+                State.deleteLesson(id);
+                renderLessons();
+            }
+        }
+
+        let questions = [];
+
+        function addQuestionUI(containerId) {
+            const id = Date.now();
+            const container = document.getElementById(containerId);
+            const qDiv = document.createElement('div');
+            qDiv.className = 'glass';
+            qDiv.id = `q-${id}`;
+            qDiv.style.padding = '15px';
+            qDiv.style.position = 'relative';
+            qDiv.innerHTML = `
+                <button type="button" onclick="removeQuestionUI('${id}')" style="position: absolute; top: 10px; left: 10px; background: none; border: none; color: #ff4d4d; cursor: pointer;"><i class="fas fa-trash"></i></button>
+                <input type="text" placeholder="نص السؤال" class="glass q-text" style="width: 100%; margin-bottom: 10px;" required>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <input type="text" placeholder="الاختيار الأول" class="glass q-c1" style="width: 100%;" required>
+                    <input type="text" placeholder="الاختيار الثاني" class="glass q-c2" style="width: 100%;" required>
+                    <input type="text" placeholder="الاختيار الثالث" class="glass q-c3" style="width: 100%;" required>
+                    <input type="text" placeholder="الاختيار الرابع" class="glass q-c4" style="width: 100%;" required>
+                </div>
+                <div style="margin-top: 10px;">
+                    <label style="color: var(--accent); font-size: 0.9rem;">الإجابة الصحيحة:</label>
+                    <select class="glass q-correct" style="padding: 5px; background: #112240; color: white;">
+                        <option value="0">الاختيار الأول</option>
+                        <option value="1">الاختيار الثاني</option>
+                        <option value="2">الاختيار الثالث</option>
+                        <option value="3">الاختيار الرابع</option>
+                    </select>
+                </div>
+            `;
+            container.appendChild(qDiv);
+        }
+
+        function removeQuestionUI(id) {
+            document.getElementById(`q-${id}`).remove();
+        }
+
+        function collectQuestions(containerId) {
+            const container = document.getElementById(containerId);
+            const qs = [];
+            container.querySelectorAll('[id^="q-"]').forEach(qDiv => {
+                qs.push({
+                    text: qDiv.querySelector('.q-text').value,
+                    choices: [
+                        qDiv.querySelector('.q-c1').value,
+                        qDiv.querySelector('.q-c2').value,
+                        qDiv.querySelector('.q-c3').value,
+                        qDiv.querySelector('.q-c4').value
+                    ],
+                    correct: parseInt(qDiv.querySelector('.q-correct').value)
+                });
+            });
+            return qs;
+        }
+
+        document.getElementById('addLessonForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            try {
+                const type = document.getElementById('videoType').value;
+
+                // Function to read PDF as DataURL (Base64)
+                const readFile = (file) => {
+                    return new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = (e) => resolve(e.target.result);
+                        reader.onerror = (e) => reject('خطأ في قراءة ملف الـ PDF');
+                        reader.readAsDataURL(file);
+                    });
+                };
+
+                let videoUrl = '';
+                if (type === 'youtube') {
+                    videoUrl = document.getElementById('videoUrl').value;
+                    if (!videoUrl) { alert('يرجى وضع رابط فيديو يوتيوب'); return; }
+                } else {
+                    const videoName = document.getElementById('localVideoName').value;
+                    if (!videoName) { alert('يرجى اختيار ملف الفيديو أولاً'); return; }
+                    videoUrl = 'videos/' + videoName;
+                }
+
+                let pdfUrl = '';
+                const pdfFile = document.getElementById('lessonPdfFile').files[0];
+                if (pdfFile) {
+                    pdfUrl = await readFile(pdfFile);
+                }
+
+                const newLesson = {
+                    title: document.getElementById('lessonTitle').value,
+                    videoUrl: videoUrl,
+                    videoType: type,
+                    pdfUrl: pdfUrl,
+                    year: document.getElementById('lessonYear').value,
+                    subject: document.getElementById('lessonSubject').value,
+                    description: document.getElementById('lessonDesc').value,
+                    examQuiz: collectQuestions('examQuestionsContainer'),
+                    homeworkQuiz: collectQuestions('homeworkQuestionsContainer')
+                };
+
+                State.addLesson(newLesson);
+                alert('تم إضافة الدرس بنجاح!');
+
+                // Reset Form and State
+                e.target.reset();
+                document.getElementById('examQuestionsContainer').innerHTML = '';
+                document.getElementById('homeworkQuestionsContainer').innerHTML = '';
+                if (document.getElementById('localVideoName')) document.getElementById('localVideoName').value = '';
+                if (document.getElementById('localPdfName')) document.getElementById('localPdfName').value = '';
+
+                toggleVideoFields();
+                renderLessons();
+            } catch (err) {
+                console.error(err);
+                alert('حدث خطأ أثناء إضافة الدرس: ' + err);
+            }
+        });
+
+        function toggleStatus(userId) {
+            const users = State.getUsers();
+            const index = users.findIndex(u => u.id === userId);
+            if (index !== -1) {
+                users[index].status = users[index].status === 'active' ? 'inactive' : 'active';
+                State.setUsers(users);
+                renderUsers();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderUsers();
+            renderLessons();
+            switchTab('students');
+
+            // مراقب لاختيار الملفات المحلية
+            const fileInput = document.getElementById('localVideoFile');
+            if (fileInput) {
+                fileInput.addEventListener('change', (e) => {
+                    if (e.target.files.length > 0) {
+                        const fileName = e.target.files[0].name;
+                        document.getElementById('localVideoName').value = fileName;
+                    }
+                });
+            }
+
+            // مراقب لاختيار ملفات PDF
+            const pdfInput = document.getElementById('lessonPdfFile');
+            if (pdfInput) {
+                pdfInput.addEventListener('change', (e) => {
+                    if (e.target.files.length > 0) {
+                        const fileName = e.target.files[0].name;
+                        document.getElementById('localPdfName').value = fileName;
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>
